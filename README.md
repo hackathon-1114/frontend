@@ -1,8 +1,21 @@
-# MOTIF 화면
+# MOTIF Frontend
 
-카메라로 스쿼트를 따라가며, 반복이 쌓일 때 앉는 깊이와 속도가 어떻게 달라지는지 보여 주는 웹앱의 화면입니다. 서버와 전체 설명은 [hackathon-1114/backend](https://github.com/hackathon-1114/backend)에 있습니다.
+> MEDILUX × 잇타 × UMC 하프 해커톤 · 브라우저 MediaPipe 기반 스쿼트 자세 추적 정적 웹 프론트엔드
+
+[MOTIF Backend (Spring Boot)](https://github.com/hackathon-1114/backend)
+
+카메라로 스쿼트를 추적해 반복별 앉는 깊이와 속도 변화를 보여 주는 정적 웹 화면입니다. 서버 코드와 규칙 판정 엔진 설명은 [hackathon-1114/backend](https://github.com/hackathon-1114/backend)에 있습니다.
 
 배포 서버는 해커톤이 끝난 뒤 내렸습니다. 화면을 써 보려면 백엔드를 로컬에서 띄우고 `index.html`과 `pose-test.html`의 `window.MM_API_BASE`를 그 주소로 바꿉니다.
+
+## 동작 흐름
+
+```mermaid
+flowchart LR
+  Cam["브라우저 카메라<br/>MediaPipe 33관절 추출 (영상 미전송)"] --> Measure["pose-test.html<br/>반복 횟수 · 깊이 · 속도 계산"]
+  Measure -->|"관절 · 세트 수치 JSON"| API["MOTIF Backend<br/>SetAnalyzer 규칙 판정 · Claude 해설"]
+  API --> Chart["app.js · MM.repChart<br/>반복 깊이 SVG 그래프 · 결과 리포트"]
+```
 
 ## 화면
 
