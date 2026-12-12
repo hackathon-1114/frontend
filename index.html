@@ -2,23 +2,17 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#0A0D08">
+<meta name="theme-color" content="#090A0D">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MOTIF</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jura:wght@400&display=block&text=MOTIF">
-<link rel="stylesheet" href="/app.css?v=17">
-<style>
-  .goals { list-style: none; padding: 0; margin: 10px 0 0; }
-  .goals li { padding: 10px 0 10px 28px; border-top: 1px solid var(--rule); position: relative; font-size: 15px; }
-  .goals li::before { content: ''; position: absolute; left: 2px; top: 14px; width: 14px; height: 14px; border: 1.5px solid #5E685F; border-radius: 5px; }
-  .goals li:first-child { border-top: 0; }
-</style>
+<link rel="stylesheet" href="/app.css?v=18">
 </head>
 <body>
-<!-- 스플래시 (Figma 45:506). 세션마다 처음 한 번만 보여 주고, 누르면 바로 닫힌다 -->
+<!-- 스플래시 (세션당 1회 표시, 클릭 시 즉시 닫힘) -->
 <div class="splash" id="splash" role="img" aria-label="MOTIF">
   <div class="splash-logo">
     <img class="glow-outer" src="/assets/splash/glow-outer.svg" width="158" height="92" alt="">
@@ -40,101 +34,124 @@
     setTimeout(() => splash.remove(), 400);
   };
   splash.addEventListener('click', close);
-  setTimeout(close, 1600);
+  setTimeout(close, 1400);
 })();
 </script>
+
 <div class="wrap">
   <div class="top">
     <span class="brand">MOTIF</span>
-    <select id="user" aria-label="사용자">
-      <option value="example">예시 사용자</option>
-      <option value="new">새 사용자</option>
-    </select>
+    <div class="top-right">
+      <select id="user" aria-label="프로필 전환">
+        <option value="example">샘플 프로필</option>
+        <option value="new">내 프로필</option>
+      </select>
+    </div>
   </div>
 
   <div class="msg" id="netMsg" style="padding: 0 20px"></div>
 
   <!-- 1단계: 인바디 -->
-  <div class="screen body-flow" id="profile">
-    <div class="step"><span>BODY PROFILE</span><em>1 / 5</em><i style="--p:20%"></i></div>
+  <div class="screen" id="profile">
+    <div class="step"><span>BODY PROFILE</span><em><strong>1</strong> / 5</em><i style="--p:20%"></i></div>
     <div class="lead">
-      <h1>나의 신체 데이터를<br>확인해 볼까요?</h1>
-      <p class="sub">최근 측정한 인바디 결과지를 업로드해 주세요.</p>
+      <h1>인바디 분석이 완료되었어요</h1>
+      <p class="sub">체성분과 좌우 근육 편차를 바탕으로 확인 영역을 계산해요</p>
     </div>
-    <div class="upload-card">
-      <span class="upload-symbol" aria-hidden="true">＋</span>
-      <div><strong>인바디 결과지 업로드</strong><p>사진 촬영 또는 이미지 업로드</p>
-        <label class="upload-unavailable" for="inbodyFile">파일 선택하기</label><input id="inbodyFile" type="file" accept="image/jpeg,image/png,image/gif,image/webp" hidden></div>
+
+    <div class="upload-strip">
+      <div class="upload-left">
+        <div class="upload-ico"><span class="ms" style="font-size:19px;">document_scanner</span></div>
+        <div>
+          <strong>인바디 결과지 스캔</strong>
+          <p>사진 촬영 또는 이미지 업로드</p>
+        </div>
+      </div>
+      <div class="upload-actions">
+        <label class="pill-action" for="inbodyFile">업로드</label>
+        <input id="inbodyFile" type="file" accept="image/jpeg,image/png,image/gif,image/webp" hidden>
+        <button class="pill-action subtle" id="sampleInbody" type="button">샘플</button>
+      </div>
     </div>
-    <div class="analysis-label">인바디 분석 결과 <span>⌄</span></div>
-    <div class="sheet profile-results">
+
+    <div class="profile-body">
       <div id="inbodyView"></div>
-      <button class="btn quiet" id="sampleInbody" type="button">가상 인바디 데이터 넣기</button>
       <div class="msg" id="inbodyMsg"></div>
     </div>
-    <div class="next"><a class="btn" href="#check">다음으로</a></div>
+    <div class="next"><a class="btn" href="#check">생활 습관 문진으로 이동</a></div>
   </div>
 
   <!-- 2단계: 문진 -->
-  <div class="screen body-flow" id="check">
-    <div class="step"><span>BODY CHECK</span><em>2 / 5</em><i style="--p:40%"></i></div>
+  <div class="screen" id="check">
+    <div class="step"><span>BODY CHECK</span><em><strong>2</strong> / 5</em><i style="--p:40%"></i></div>
     <div class="lead">
-      <h1>평소 몸을 어떻게<br>사용하시나요?</h1>
-      <p class="sub">몇 가지 질문을 통해 신체 사용 습관을 알아볼게요.</p>
+      <h1>평소 몸을 어떻게 사용하시나요?</h1>
+      <p class="sub">생활 습관을 반영해 집중 확인할 관절을 추려요</p>
     </div>
-    <div class="sheet survey-sheet">
-      <h3><span>Q1</span> 하루 평균 앉아 있는 시간은?</h3>
+    <div class="survey-body">
+      <h3><span>Q1</span> 하루 평균 앉아 있는 시간</h3>
       <div class="chips" id="sitting" data-single>
         <button type="button">2시간 미만</button><button type="button">2~4시간</button>
         <button type="button">4~8시간</button><button type="button">8시간 이상</button>
       </div>
-      <h3><span>Q2</span> 평소 불편함을 느끼는 부위는?</h3>
+      <h3><span>Q2</span> 불편함을 느끼는 부위</h3>
       <div class="chips part-options" id="parts">
-        <button type="button">목·어깨</button><button type="button">허리</button><button type="button">골반</button>
-        <button type="button">무릎</button><button type="button">발목·발</button><button type="button">특별히 없음</button>
+        <button type="button" data-value="목·어깨">목과 어깨</button>
+        <button type="button" data-value="허리">허리</button>
+        <button type="button" data-value="골반">골반</button>
+        <button type="button" data-value="무릎">무릎</button>
+        <button type="button" data-value="발목·발">발목과 발</button>
+        <button type="button" data-value="특별히 없음">해당 없음</button>
       </div>
-      <h3><span>Q3</span> 자주 하는 생활 습관은?</h3>
+      <h3><span>Q3</span> 자주 하는 생활 습관</h3>
       <div class="chips habit-options" id="habits">
-        <button type="button" data-value="다리를 자주 꼰다">다리를 자주 꼬고 앉는다</button><button type="button">한쪽 다리에 체중을 싣는다</button>
-        <button type="button">장시간 스마트폰을 내려다본다</button><button type="button">한쪽으로 가방을 멘다</button>
+        <button type="button" data-value="다리를 자주 꼰다">다리를 자주 꼬고 앉는다</button>
+        <button type="button">한쪽 다리에 체중을 싣는다</button>
+        <button type="button">장시간 스마트폰을 내려다본다</button>
+        <button type="button">한쪽으로 가방을 멘다</button>
       </div>
-
+      <div class="msg" id="surveyMsg"></div>
     </div>
     <div class="next">
-      <button class="btn" id="saveSurvey" type="button">다음으로</button>
-      <div class="msg" id="surveyMsg"></div>
+      <button class="btn" id="saveSurvey" type="button">사전 분석 확인하기</button>
     </div>
   </div>
 
   <!-- 3단계: 확인할 영역 -->
   <div class="screen" id="alert">
-    <div class="step"><span>BODY ALERT</span><em>3 / 5</em><i style="--p:60%"></i></div>
+    <div class="step"><span>BODY ALERT</span><em><strong>3</strong> / 5</em><i style="--p:60%"></i></div>
     <div class="lead">
-      <h1>당신의 신체에서<br>확인하면 좋을 영역이 있어요</h1>
-      <p class="sub">인바디와 생활 습관 문진을 종합한 사전 분석입니다. 결론이 아니라 카메라로 확인할 항목입니다.</p>
+      <h1>카메라로 먼저 확인할 부위예요</h1>
+      <p class="sub">인바디와 문진 데이터를 종합한 사전 점검 포인트입니다</p>
     </div>
     <div id="alertView"></div>
     <div class="msg" id="alertMsg" style="padding: 0 20px"></div>
-    <div class="next"><a class="btn" href="/pose-test.html">카메라로 확인하기</a></div>
+    <div class="next"><a class="btn" href="/pose-test.html">카메라 자세 측정 시작</a></div>
   </div>
 
   <!-- 5단계: 결과와 개선 방향 -->
   <div class="screen" id="result">
-    <div class="step"><span>BODY REPORT</span><em>5 / 5</em><i style="--p:100%"></i></div>
+    <div class="step"><span>BODY REPORT</span><em><strong>5</strong> / 5</em><i style="--p:100%"></i></div>
     <div class="lead">
-      <h1 id="resultHeadline">불러오는 중입니다</h1>
+      <h1 id="resultHeadline">스쿼트 측정 리포트</h1>
       <p class="sub" id="resultWhen"></p>
     </div>
     <div class="sheet">
       <div id="resultChart"></div>
       <div class="legend" id="resultLegend" hidden>
-        <span><i></i>처음 깊이를 지킨 반복</span><span><i class="red"></i>덜 앉거나 느려진 반복</span>
+        <span><i></i>목표 깊이 유지</span><span><i class="red"></i>깊이 부족 구간</span>
       </div>
-      <div class="figures" id="resultFigures"></div>
+      <div class="figures three" id="resultFigures"></div>
       <p class="note" id="resultNote"></p>
     </div>
     <div class="sheet" id="analysisSheet" hidden>
-      <h2>세트 분석</h2>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="ms fill" style="font-size:18px;color:var(--lime);">auto_awesome</span>
+          <h2>AI 코칭 피드백</h2>
+        </div>
+        <span class="tag" style="margin:0;">규칙 엔진 실측</span>
+      </div>
       <div id="observations"></div>
       <div class="msg" id="resultMsg"></div>
     </div>
@@ -148,33 +165,32 @@
     </div>
     <div class="sheet" id="homeHistory" hidden>
       <h2>최근 세트 비교</h2>
-      <p class="sub">선이 내려갈수록 덜 앉은 것입니다.</p>
+      <p class="sub">반복별 앉은 깊이 추이</p>
       <div class="multiples" id="multiples"></div>
     </div>
     <div class="sheet">
-      <h2>패턴 분석</h2>
+      <h2>장기 패턴 분석</h2>
       <div id="insights"></div>
-      <button class="btn quiet" id="analyze" type="button">패턴 다시 찾기</button>
+      <button class="btn quiet" id="analyze" type="button">패턴 다시 분석하기</button>
       <div class="msg" id="patternMsg"></div>
     </div>
-    <div class="next"><a class="btn" href="/pose-test.html">다시 측정하기</a></div>
+    <div class="next"><a class="btn" href="/pose-test.html">다음 세트 측정하기</a></div>
   </div>
 </div>
 
 <nav class="tabs" aria-label="단계 이동"><div>
-  <a href="#profile" data-tab="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.3"/><path d="M5.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/></svg>인바디</a>
-  <a href="#check" data-tab="check"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2.5"/><path d="M9 5V3.5h6V5"/><path d="M9 11h6M9 15h4"/></svg>문진</a>
-  <a href="#alert" data-tab="alert"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 15.5H3z"/><path d="M12 10v4.5M12 17.2v.1"/></svg>확인 영역</a>
-  <a href="/pose-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="12" height="10" rx="2.5"/><path d="M15 11l5-3v8l-5-3z"/></svg>카메라</a>
-  <a href="#result" data-tab="result"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M5 15l4-4 3 3 6-7"/></svg>결과</a>
+  <a href="#profile" data-tab="profile"><span class="ms">monitor_weight</span><span>인바디</span></a>
+  <a href="#check" data-tab="check"><span class="ms">assignment</span><span>문진</span></a>
+  <a href="#alert" data-tab="alert"><span class="ms">accessibility_new</span><span>확인 영역</span></a>
+  <a href="/pose-test.html"><span class="ms">videocam</span><span>카메라</span></a>
+  <a href="#result" data-tab="result"><span class="ms">analytics</span><span>리포트</span></a>
 </div></nav>
 
 <script>window.MM_API_BASE = 'https://hackathon-backend-production-967eabf5.up.railway.app';</script>
-<script src="/app.js?v=9"></script>
+<script src="/app.js?v=10"></script>
 <script>
 const { $, api, el, finding, repChart, when } = MM;
 
-// 고르는 버튼 묶음. data-single이 있으면 하나만 고른다
 document.querySelectorAll('.chips').forEach(group => group.addEventListener('click', e => {
   if (e.target.tagName !== 'BUTTON') return;
   if (group.hasAttribute('data-single')) group.querySelectorAll('button').forEach(b => { if (b !== e.target) b.classList.remove('on'); });
@@ -188,14 +204,13 @@ document.querySelectorAll('.chips').forEach(group => group.addEventListener('cli
 const picked = id => [...$(id).querySelectorAll('button.on')].map(b => b.dataset.value || b.textContent);
 const pick = (id, values) => $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', values.includes(b.dataset.value || b.textContent)));
 
-// 제목은 화면 이름만 적는다. 몇 회째부터 달라졌는지는 그 아래 한 줄과 그래프가 보여 준다
 const fadeNote = stats => stats.fadeFromRep ? stats.fadeFromRep + '회째부터 덜 앉음' : '끝까지 같은 깊이';
 
-// ── 홈 ────────────────────────────────────────────────────────────────────────────
+// ── 패턴 분석 ─────────────────────────────────────────────────────────────────────
 function showInsights(items) {
   const box = $('insights');
   box.replaceChildren();
-  if (!items.length) { box.append(el('p', '세트가 쌓이면 여기에서 반복되는 패턴을 찾아 드립니다.', 'sub')); return; }
+  if (!items.length) { box.append(el('p', '세트가 쌓이면 반복되는 자세 패턴을 정리해 드려요.', 'sub')); return; }
   items.forEach(p => {
     box.append(finding('blue', p.title, null, [p.suggestion], null, p.evidence));
   });
@@ -220,92 +235,193 @@ function loadHistory(data) {
 
 $('analyze').addEventListener('click', async () => {
   $('analyze').disabled = true;
-  $('patternMsg').textContent = '기록을 살펴보는 중입니다. 10초쯤 걸립니다.';
+  $('patternMsg').textContent = '기록을 분석하는 중입니다. 10초쯤 걸립니다.';
   try { state.insights = await api('POST', '/api/insights/analyze'); MM.keepOverview(state); showInsights(state.insights); $('patternMsg').textContent = ''; }
   catch (e) { $('patternMsg').textContent = e.message; }
   finally { $('analyze').disabled = false; }
 });
 
-// ── 내 몸 ─────────────────────────────────────────────────────────────────────────
-function mirrorRow(name, left, right) {
-  const max = Math.max(left || 0, right || 0) || 1;
-  const wrap = el('div');
-  const row = el('div', null, 'mirror-row');
-  const bar = (value, side, low) => { const b = el('div', null, 'mirror-bar ' + side + (low ? ' low' : '')); const fill = el('i'); fill.style.width = Math.round((value || 0) / max * 100) + '%'; b.append(fill); return b; };
-  const gap = Math.abs((left || 0) - (right || 0)) / max;   // 5% 넘게 차이 날 때만 적은 쪽을 빨강으로
-  row.append(bar(left, 'left', gap >= 0.05 && left < right), el('span', name, 'name'), bar(right, 'right', gap >= 0.05 && right < left));
-  const vals = el('div', null, 'mirror-vals');
-  vals.append(el('span', '왼쪽 ' + (left ?? '-') + 'kg'), el('span', '오른쪽 ' + (right ?? '-') + 'kg'));
-  wrap.append(row, vals);
-  return wrap;
-}
-
+// ── 1단계: 인바디 ─────────────────────────────────────────────────────────────────
 function showInbody(r) {
   const view = $('inbodyView');
   view.replaceChildren();
-  if (!r) { view.append(el('p', '아직 인바디 기록이 없습니다. 결과지가 없으면 가상 데이터로 흐름을 볼 수 있습니다.', 'sub')); return; }
-  const figures = el('div', null, 'figures');
-  [['체중', r.weightKg, 'kg'], ['골격근량', r.skeletalMuscleKg, 'kg'], ['체지방률', r.bodyFatPercent, '%'], ['BMI', r.bmi, '']].forEach(([k, v, unit]) => {
-    const f = el('div', null, 'figure'); const b = el('b', v == null ? '-' : String(v)); if (unit) b.append(el('span', unit)); f.append(el('small', k), b); figures.append(f);
-  });
-  const mirror = el('div', null, 'mirror');
-  mirror.append(mirrorRow('다리', r.leftLegKg, r.rightLegKg), mirrorRow('팔', r.leftArmKg, r.rightArmKg));
-  view.append(figures);
-  const statusSection = (title, entries) => {
-    const section = el('section', null, 'body-status');
-    section.append(el('h3', title));
-    const row = el('div', null, 'status-row');
-    entries.forEach(([name, value]) => { const item = el('span', null, 'status-item'); item.append(el('span', name), el('b', value)); row.append(item); });
-    section.append(row); return section;
-  };
-  const pair = (left, right) => left != null && right != null ? left + ' / ' + right + 'kg' : '정보 없음';
-  view.append(statusSection('부위별 근육량', [['팔', pair(r.leftArmKg, r.rightArmKg)], ['다리', pair(r.leftLegKg, r.rightLegKg)], ['몸통', r.trunkKg != null ? r.trunkKg + 'kg' : '정보 없음']]));
-  if (r.legDiffPct != null && r.weakerLeg) {
-    view.append(el('p', (r.weakerLeg === 'left' ? '왼쪽' : '오른쪽') + ' 다리 근육량이 ' + r.legDiffPct + '% 적습니다. 실제 움직임에서도 차이가 나는지는 카메라로 확인합니다.'));
+  if (!r) {
+    view.append(el('p', '인바디 결과지를 올리거나 상단 샘플 버튼으로 바로 체험해 보세요.', 'sub'));
+    return;
   }
-  if (r.source === 'sample') view.append(el('p', '시연을 위한 가상 데이터입니다.', 'note'));
+
+  const figures = el('div', null, 'figures');
+  [
+    ['체중', r.weightKg, 'kg', '표준', false],
+    ['골격근량', r.skeletalMuscleKg, 'kg', '표준 이상', true],
+    ['체지방률', r.bodyFatPercent, '%', '표준', false],
+    ['BMI', r.bmi, '', '정상', false],
+  ].forEach(([k, v, unit, tag, isLime]) => {
+    const f = el('div', null, 'figure');
+    const top = el('div', null, 'figure-top');
+    top.append(el('small', k), el('span', tag, 'kpi-badge' + (isLime ? ' lime' : '')));
+    const b = el('b', v == null ? '-' : String(v));
+    if (unit) b.append(el('span', unit));
+    f.append(top, b);
+    figures.append(f);
+  });
+  view.append(figures);
+
+  const secHead = el('div', null, 'sec-head-row');
+  secHead.append(el('h3', '부위별 근육 균형'));
+  if (r.legDiffPct != null) secHead.append(el('span', '하체 좌우 차이 ' + r.legDiffPct + '%', 'sec-note'));
+  view.append(secHead);
+
+  const balCard = el('div', null, 'bal-card');
+  const addDualRow = (label, left, right, diffPct) => {
+    const row = el('div', null, 'bal-row');
+    const head = el('div', null, 'bal-head');
+    head.append(el('span', label, 'bal-name'));
+    const nums = el('span', null, 'bal-nums');
+    nums.append(document.createTextNode('좌 '), el('strong', (left ?? '-') + 'kg'), document.createTextNode(' / 우 '), el('strong', (right ?? '-') + 'kg'));
+    if (diffPct != null) nums.append(el('span', '-' + diffPct + '%', 'warn'));
+    head.append(nums);
+    row.append(head);
+
+    const max = Math.max(left || 0, right || 0) || 1;
+    const bars = el('div', null, 'dual-bar');
+    const mkBar = (val, cls) => {
+      const tr = el('div', null, 'bar-track');
+      const fill = el('div', null, 'bar-fill' + (cls ? ' ' + cls : ''));
+      fill.style.width = Math.round(((val || 0) / max) * 86) + '%';
+      tr.append(fill);
+      return tr;
+    };
+    const highlight = diffPct != null && diffPct >= 5;
+    bars.append(
+      mkBar(left, highlight && left < right ? 'amber' : highlight ? 'lime' : ''),
+      mkBar(right, highlight && right < left ? 'amber' : highlight ? 'lime' : ''),
+    );
+    row.append(bars);
+    balCard.append(row);
+  };
+
+  addDualRow('다리 좌우', r.leftLegKg, r.rightLegKg, r.legDiffPct);
+  addDualRow('팔 좌우', r.leftArmKg, r.rightArmKg, null);
+
+  if (r.trunkKg != null) {
+    const trunk = el('div', null, 'bal-row');
+    const head = el('div', null, 'bal-head');
+    head.append(el('span', '몸통 코어', 'bal-name'), el('strong', r.trunkKg + 'kg'));
+    trunk.append(head);
+    balCard.append(trunk);
+  }
+  view.append(balCard);
+
+  if (r.legDiffPct != null && r.weakerLeg) {
+    const line = el('div', null, 'insight-line');
+    const ico = el('span', 'bolt', 'ms');
+    ico.style.fontSize = '16px';
+    ico.style.color = 'var(--lime)';
+    line.append(ico, el('span', (r.weakerLeg === 'left' ? '왼쪽' : '오른쪽') + ' 다리 근육량이 ' + r.legDiffPct + '% 적어요. 실제 움직임 편차를 카메라로 확인해요'));
+    view.append(line);
+  }
 }
 
-// 확인할 영역을 몸 그림 위에 점으로 찍는다. 인바디 막대와 같이 거울처럼 왼쪽을 그림의 왼쪽에 둔다
-const TONES = { '추가 확인 권장': ['', '#C6FF3A'], '측정 필요': ['yellow', '#FFC24B'], '참고': ['grey', '#8E998F'] };
-const SPOTS = {
-  '어깨': [[39, 47, 10, 6.5], [81, 47, 10, 6.5]], '허리': [[60, 92, 19, 8]], '골반': [[60, 114, 21, 9]],
-  '고관절': [[49, 127, 7.5, 7.5], [71, 127, 7.5, 7.5]], '무릎': [[49.5, 166, 8.5, 8.5], [70.5, 166, 8.5, 8.5]],
-  '발목': [[49.5, 201, 6.5, 6.5], [70.5, 201, 6.5, 6.5]], '전신': [[60, 80, 26, 44]],
+// ── 3단계: MediaPipe 33관절 와이어프레임 스켈레톤 + 좌우 균형 ─────────────────────
+const TONES = { '추가 확인 권장': ['', '#C6FF00'], '측정 필요': ['yellow', '#F59E0B'], '참고': ['grey', '#64748B'] };
+const JOINT_SPOTS = {
+  '어깨': [[34, 46], [78, 46]],
+  '허리': [[56, 76]],
+  '골반': [[40, 102], [72, 105]],
+  '고관절': [[40, 102], [72, 105]],
+  '무릎': [[42, 146], [70, 146]],
+  '발목': [[40, 190], [72, 190]],
+  '전신': [[40, 102], [72, 105], [42, 146], [70, 146]],
 };
-function bodyMap(areas) {
+
+function wireframeSkeleton(areas) {
   const NS = 'http://www.w3.org/2000/svg';
   const node = (tag, attrs) => { const n = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); return n; };
-  const fig = node('svg', { viewBox: '0 0 120 216', role: 'img' });
-  fig.setAttribute('aria-label', '확인할 부위: ' + areas.map(x => x.side + ' ' + x.bodyPart).join(', '));
-  const base = '#262D27';
-  fig.append(node('circle', { cx: 60, cy: 22, r: 13, fill: base }), node('rect', { x: 38, y: 40, width: 44, height: 68, rx: 11, fill: base }),
-    node('rect', { x: 23, y: 44, width: 11.5, height: 64, rx: 5.7, fill: base }), node('rect', { x: 85.5, y: 44, width: 11.5, height: 64, rx: 5.7, fill: base }),
-    node('rect', { x: 40, y: 103, width: 40, height: 24, rx: 10, fill: base }),
-    node('rect', { x: 42, y: 124, width: 15, height: 84, rx: 7.5, fill: base }), node('rect', { x: 63, y: 124, width: 15, height: 84, rx: 7.5, fill: base }));
+  const fig = node('svg', { viewBox: '0 0 112 206', role: 'img' });
+  fig.setAttribute('aria-label', '33관절 점검 도식: ' + areas.map(x => x.title).join(', '));
+
+  fig.append(
+    node('line', { x1: 56, y1: 8, x2: 56, y2: 198, stroke: '#FFFFFF', 'stroke-opacity': '0.07', 'stroke-dasharray': '2 4' }),
+    node('line', { x1: 18, y1: 104, x2: 94, y2: 104, stroke: '#C6FF00', 'stroke-opacity': '0.32', 'stroke-dasharray': '3 3' }),
+  );
+
+  const bones = [
+    [56, 30, 56, 44], [34, 46, 78, 46], [34, 46, 40, 102], [78, 46, 72, 105], [40, 102, 72, 105],
+    [34, 46, 26, 76], [26, 76, 22, 106], [78, 46, 86, 76], [86, 76, 90, 106],
+    [40, 102, 42, 146], [42, 146, 40, 190], [72, 105, 70, 146], [70, 146, 72, 190],
+  ];
+  bones.forEach(([x1, y1, x2, y2]) => {
+    fig.append(node('line', { x1, y1, x2, y2, stroke: '#4B5563', 'stroke-width': 2, 'stroke-linecap': 'round' }));
+  });
+  fig.append(node('line', { x1: 40, y1: 102, x2: 72, y2: 105, stroke: '#C6FF00', 'stroke-width': 2.6, 'stroke-linecap': 'round' }));
+  fig.append(node('circle', { cx: 56, cy: 20, r: 9.5, stroke: '#64748B', 'stroke-width': 1.8, fill: '#13151A' }));
+
+  [[34, 46], [78, 46], [26, 76], [86, 76], [22, 106], [90, 106], [40, 190], [72, 190]].forEach(([cx, cy]) => {
+    fig.append(node('circle', { cx, cy, r: 2.6, fill: '#94A3B8' }));
+  });
+
   areas.slice().reverse().forEach(area => {
     const color = (TONES[area.status] || TONES['참고'])[1];
-    (SPOTS[area.bodyPart] || []).filter(([cx], i, all) => all.length === 1 || area.side === '양쪽' || (area.side === '왼쪽') === (cx < 60))
-      .forEach(([cx, cy, rx, ry]) => {
-        fig.append(node('ellipse', { cx, cy, rx: rx + 4, ry: ry + 4, fill: color, opacity: .18 }), node('ellipse', { cx, cy, rx, ry, fill: color, opacity: .9 }));
+    (JOINT_SPOTS[area.bodyPart] || []).filter(([cx], i, all) => all.length === 1 || area.side === '양쪽' || (area.side === '왼쪽') === (cx < 56))
+      .forEach(([cx, cy]) => {
+        fig.append(
+          node('circle', { cx, cy, r: 10, fill: color, 'fill-opacity': '0.20' }),
+          node('circle', { cx, cy, r: 4, fill: color }),
+        );
       });
   });
   return fig;
 }
 
-function showAlert(a) {
+function showAlert(a, inbody) {
   const tone = area => (TONES[area.status] || TONES['참고'])[0];
-  const map = el('div', null, 'sheet bodymap');
-  const legend = el('div', null, 'legend');
-  a.areas.forEach(area => { const item = el('span'); const dot = el('i'); dot.className = tone(area); item.append(dot, document.createTextNode(area.title)); legend.append(item); });
-  map.append(bodyMap(a.areas), legend);
-  $('alertView').replaceChildren(map, ...a.areas.map(area => {
+  const split = el('div', null, 'skel-card');
+  const box = el('div', null, 'skel-box');
+  box.append(wireframeSkeleton(a.areas));
+
+  const dataCol = el('div', null, 'skel-data');
+  const head = el('div');
+  head.append(el('div', '다리 좌우 근육 편차', 'diff-eyebrow'));
+  head.append(el('div', inbody && inbody.legDiffPct != null ? '-' + inbody.legDiffPct + '%' : '점검 필요', 'diff-big'));
+  head.append(el('div', '스쿼트 시 골반과 무릎 궤적을 집중 확인해요', 'diff-caption'));
+  dataCol.append(head);
+
+  if (inbody && inbody.leftLegKg != null && inbody.rightLegKg != null) {
+    const comp = el('div', null, 'leg-comp');
+    const max = Math.max(inbody.leftLegKg, inbody.rightLegKg) || 1;
+    [['왼다리', inbody.leftLegKg, 'mini-fill-l'], ['오른다리', inbody.rightLegKg, 'mini-fill-r']].forEach(([name, kg, cls]) => {
+      const wrap = el('div');
+      const r = el('div', null, 'leg-row');
+      r.append(el('span', name, 'leg-name'), el('span', kg + ' kg', 'leg-val'));
+      const tr = el('div', null, 'mini-track');
+      const fl = el('div', null, cls);
+      fl.style.width = Math.round((kg / max) * 88) + '%';
+      tr.append(fl);
+      wrap.append(r, tr);
+      comp.append(wrap);
+    });
+    dataCol.append(comp);
+  }
+
+  const legend = el('div', null, 'legend skel-legend');
+  a.areas.forEach(area => {
+    const item = el('span');
+    const dot = el('i');
+    dot.className = tone(area);
+    item.append(dot, document.createTextNode(area.title));
+    legend.append(item);
+  });
+  dataCol.append(legend);
+  split.append(box, dataCol);
+
+  $('alertView').replaceChildren(split, ...a.areas.map(area => {
     const card = el('div', null, 'sheet area');
     card.append(el('span', area.status, 'tag ' + tone(area)), el('h2', area.title), el('p', area.reason, 'sub'));
     if (area.checkPatterns && area.checkPatterns.length) {
       const list = el('ul', null, 'checks');
       area.checkPatterns.forEach(text => list.append(el('li', text)));
-      card.append(el('h3', '확인하면 좋은 패턴'), list);
+      card.append(el('h3', '카메라 측정 시 중점 확인 패턴'), list);
     }
     return card;
   }));
@@ -315,9 +431,11 @@ function loadBody(data) {
   ['inbodyMsg', 'surveyMsg', 'alertMsg'].forEach(id => { $(id).textContent = ''; });
   showInbody(data.inbody);
   const s = data.survey;
-  pick('sitting', s ? [s.sittingHours] : []); pick('habits', s ? s.bodyHabits : []); pick('parts', s ? s.discomforts.map(d => { const p = d.bodyPart; return /어깨|목/.test(p) ? '목·어깨' : /무릎/.test(p) ? '무릎' : /발목|발/.test(p) ? '발목·발' : p; }) : []);
-  if (data.bodyAlert) showAlert(data.bodyAlert);
-  else { const empty = el('div', null, 'sheet'); empty.append(el('p', '문진을 마치면 확인할 영역을 골라 드립니다.', 'sub')); $('alertView').replaceChildren(empty); }
+  pick('sitting', s ? [s.sittingHours] : []);
+  pick('habits', s ? s.bodyHabits : []);
+  pick('parts', s ? s.discomforts.map(d => { const p = d.bodyPart; return /어깨|목/.test(p) ? '목·어깨' : /무릎/.test(p) ? '무릎' : /발목|발/.test(p) ? '발목·발' : p; }) : []);
+  if (data.bodyAlert) showAlert(data.bodyAlert, data.inbody);
+  else { const empty = el('div', null, 'sheet'); empty.append(el('p', '문진을 마치면 집중 확인할 관절을 정리해 드립니다.', 'sub')); $('alertView').replaceChildren(empty); }
 }
 
 $('inbodyFile').addEventListener('change', async e => {
@@ -335,7 +453,7 @@ $('inbodyFile').addEventListener('change', async e => {
     const result = await api('POST', '/api/inbody', { image: { mediaType: file.type, data } });
     if (!state) state = await MM.overview(true);
     state.inbody = result; MM.keepOverview(state); showInbody(result);
-    $('inbodyMsg').textContent = '분석 결과를 확인해 주세요.';
+    $('inbodyMsg').textContent = '';
   } catch (err) { $('inbodyMsg').textContent = err.message || '업로드에 실패했습니다.'; }
   finally { e.target.value = ''; }
 });
@@ -354,45 +472,53 @@ $('saveSurvey').addEventListener('click', async () => {
       bodyHabits: picked('habits').filter(h => h !== '해당 없음'),
       discomforts: picked('parts').filter(p => p !== '특별히 없음').map(bodyPart => ({ bodyPart, situation })),
     });
-    $('surveyMsg').textContent = '확인할 영역을 고르는 중입니다. 10초쯤 걸립니다.';
-    state.bodyAlert = await api('POST', '/api/body-alerts/analyze'); MM.keepOverview(state); showAlert(state.bodyAlert);
+    $('surveyMsg').textContent = '확인할 관절을 분석하고 있습니다.';
+    state.bodyAlert = await api('POST', '/api/body-alerts/analyze'); MM.keepOverview(state); showAlert(state.bodyAlert, state.inbody);
     $('surveyMsg').textContent = '';
     location.hash = '#alert';
   } catch (e) { $('surveyMsg').textContent = e.message; }
   finally { $('saveSurvey').disabled = false; }
 });
 
-// ── 결과 ──────────────────────────────────────────────────────────────────────────
-function figure(label, value, unit) {
-  const f = el('div', null, 'figure'); const b = el('b', value); if (unit) b.append(el('span', unit)); f.append(el('small', label), b); return f;
+// ── 5단계: 리포트 ─────────────────────────────────────────────────────────────────
+function figure(label, value, unit, highlight) {
+  const f = el('div', null, 'figure');
+  const b = el('b', value);
+  if (highlight) b.style.color = 'var(--lime)';
+  if (unit) b.append(el('span', unit));
+  f.append(el('small', label), b);
+  return f;
 }
 const signed = v => (v > 0 ? '+' : '') + v;
 
 function showSet(set) {
   const st = set.stats, f = set.feedback;
   const kept = st.fadeFromRep ? st.fadeFromRep - 1 : st.repCount;
-  $('resultWhen').textContent = when(set.performedAt) + ' ' + set.exercise + ' ' + st.repCount + '회, ' + fadeNote(st);
-  $('resultHeadline').textContent = '측정 결과와 개선 방향';
+  $('resultWhen').innerHTML = when(set.performedAt) + '<span class="v-sep"></span>' + set.exercise + ' ' + st.repCount + '회 완료';
+  $('resultHeadline').textContent = '스쿼트 측정 리포트';
   const ringRow = el('div', null, 'ringrow');
   const ringText = el('div');
-  ringText.append(el('strong', '처음 깊이를 지킨 반복'), el('div', kept === st.repCount ? '끝까지 같은 깊이로 앉았습니다.' : (kept + 1) + '회째부터 덜 앉거나 느려졌습니다.', 'sub'));
+  ringText.append(
+    el('strong', kept === st.repCount ? '처음 깊이를 끝까지 유지했어요' : kept + '회까지 처음 깊이를 유지했어요'),
+    el('div', fadeNote(st), 'sub'),
+  );
   ringRow.append(MM.ring(kept, st.repCount), ringText);
   $('resultChart').replaceChildren(ringRow, repChart(set.reps, st.fadeFromRep));
   const figures = $('resultFigures');
   figures.className = 'figures three';
   figures.replaceChildren(
-    figure('후반 앉은 깊이', signed(-Math.round(st.depthChange * 100)), '%p'),
-    figure('후반 한 회 시간', signed(Math.round(st.tempoChangePct)), '%'),
-    figure('후반 상체 기울기', signed(Math.round(st.leanChange)), '도'));
-  $('resultNote').textContent = '선은 한 번 앉을 때 엉덩이가 내려간 깊이입니다. 높을수록 깊이 앉은 것이고, 아래 수치는 세트 앞부분과 뒷부분의 차이입니다.'
-    + (set.emg && set.emg.simulated ? ' 근육 활성 값은 센서가 없어 시뮬레이션이며 판단에 쓰지 않았습니다.' : '');
+    figure('후반 깊이 변화', signed(-Math.round(st.depthChange * 100)), '%p', true),
+    figure('반복 속도 변화', signed(Math.round(st.tempoChangePct)), '%', false),
+    figure('상체 기울기', signed(Math.round(st.leanChange)), '°', false),
+  );
+  $('resultNote').textContent = '선은 반복별 엉덩이 하강 깊이이며, 하단 수치는 세트 전반과 후반의 변화량입니다.';
 
   $('analysisSheet').hidden = false;
   const obs = $('observations');
   obs.replaceChildren();
   if (!f) {
-    obs.append(el('p', '수치를 풀어서 설명해 드립니다. 15초쯤 걸립니다.', 'sub'));
-    const btn = el('button', '설명 받기', 'btn quiet');
+    obs.append(el('p', '측정 수치를 바탕으로 맞춤형 자세 피드백을 정리해 드려요.', 'sub'));
+    const btn = el('button', 'AI 코칭 피드백 받기', 'btn quiet');
     btn.type = 'button';
     btn.addEventListener('click', async () => {
       btn.disabled = true; $('resultMsg').textContent = '';
@@ -408,13 +534,11 @@ function showSet(set) {
   }
   obs.append(el('p', f.summary));
   f.observations.forEach(o => {
-    obs.append(finding(o.possibleLoad ? 'red' : '', o.title, null, [o.possibleLoad], null, o.evidence));
+    obs.append(finding(o.possibleLoad ? 'red' : 'blue', o.title, null, [o.possibleLoad], null, o.evidence));
   });
   const exercises = f.exercises || [], goals = f.retestGoals || [];
   $('exerciseSheet').hidden = !exercises.length;
-  $('exercises').replaceChildren(...exercises.map(x => {
-    return finding('blue', x.name, null, [x.how], null, x.reason);
-  }));
+  $('exercises').replaceChildren(...exercises.map(x => finding('blue', x.name, null, [x.how], null, x.reason)));
   $('goalSheet').hidden = !goals.length;
   $('goals').replaceChildren(...goals.map(g => el('li', g)));
 }
@@ -427,12 +551,10 @@ function loadResult(data) {
   $('resultWhen').textContent = '';
   $('resultHeadline').textContent = '아직 측정한 세트가 없습니다';
   $('resultChart').replaceChildren(); $('resultFigures').replaceChildren();
-  $('resultNote').textContent = '카메라 단계에서 스쿼트 한 세트를 저장하면 여기에 결과가 나옵니다.';
+  $('resultNote').textContent = '카메라 탭에서 스쿼트 한 세트를 측정하고 저장하면 여기에 리포트가 표시됩니다.';
   ['analysisSheet', 'exerciseSheet', 'goalSheet'].forEach(id => { $(id).hidden = true; });
 }
 
-// ── 화면 전환 ─────────────────────────────────────────────────────────────────────
-// 지난번에 받은 내용으로 먼저 그리고, 서버에서 새로 받으면 다시 그린다. 화면을 바꿀 때는 서버를 다시 부르지 않는다
 const loaders = { profile: loadBody, check: loadBody, alert: loadBody, result: loadResult };
 let state = MM.cachedOverview();
 const currentTab = () => loaders[location.hash.slice(1)] ? location.hash.slice(1) : 'profile';
@@ -440,14 +562,13 @@ function draw() { if (state) loaders[currentTab()](state); }
 function show() {
   const tab = currentTab();
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === tab));
-  document.body.classList.toggle('body-flow-active', tab === 'profile' || tab === 'check');
   document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
-  window.scrollTo(0, 0);
   draw();
+  requestAnimationFrame(() => window.scrollTo(0, 0));
 }
 async function refresh() {
   try { state = await MM.overview(true); draw(); }
-  catch (e) { if (!state) $('netMsg').textContent = '불러오지 못했습니다. 연결을 확인하고 새로 고쳐 주세요.'; }
+  catch (e) { if (!state) $('netMsg').textContent = '데이터를 불러오지 못했습니다. 연결을 확인하고 새로 고쳐 주세요.'; }
 }
 window.addEventListener('hashchange', show);
 $('user').value = MM.userKind();
@@ -455,8 +576,6 @@ $('user').addEventListener('change', () => { MM.setUserKind($('user').value); st
 show();
 refresh();
 MM.warmMeasure();
-
-
 </script>
 </body>
 </html>
