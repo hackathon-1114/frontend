@@ -2,73 +2,106 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#0A0D08">
+<meta name="theme-color" content="#090A0D">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MOTIF 측정</title>
+<title>MOTIF | 실시간 자세 측정</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="/app.css?v=17">
+<link rel="stylesheet" href="/app.css?v=18">
 <style>
-  .voice { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; color: var(--sub); }
-  .how { margin: 10px 0 0; padding-left: 18px; font-size: 14px; }
+  .voice-toggle { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-size: 11.5px; font-weight: 600; color: var(--ink-2); }
+  .voice-toggle input { accent-color: var(--lime); margin: 0; }
+  .how { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--sub); line-height: 1.55; }
   .how li { margin-top: 4px; }
-  details { margin-top: 16px; }
-  details summary { font-size: 13px; color: var(--sub); cursor: pointer; }
-  input[type=file] { font: inherit; font-size: 13px; margin-top: 4px; max-width: 100%; }
+  details { margin-top: 14px; }
+  details summary { font-size: 13px; font-weight: 600; color: var(--sub); cursor: pointer; }
+  input[type=file] { font: inherit; font-size: 12.5px; margin-top: 6px; max-width: 100%; color: var(--sub); }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
-    <span class="brand">MOTIF</span>
-    <label class="voice"><input id="voice" type="checkbox" checked> 음성 안내</label>
-  </div>
+<div class="cam-shell">
+  <!-- Full-Bleed Camera Viewfinder Stage with Translucent HUD -->
+  <div class="cam-stage" id="stage">
+    <video id="video" playsinline muted></video>
+    <canvas id="overlay"></canvas>
+    <div class="cam-top-scrim"></div>
+    <div class="cam-bottom-scrim"></div>
+    <div class="vf tl"></div><div class="vf tr"></div>
+    <div class="vf bl"></div><div class="vf br"></div>
 
-  <div class="step"><span>BODY MOTION</span><em>4 / 5</em><i style="--p:80%"></i></div>
-  <div class="lead">
-    <h1>움직임을 확인해 볼게요</h1>
-    <p class="sub">스쿼트 한 세트를 하면 반복마다 앉는 깊이와 속도를 잽니다.</p>
-  </div>
-
-  <div class="stage" id="stage"><video id="video" playsinline muted></video><canvas id="overlay"></canvas></div>
-
-  <div class="sheet">
-    <div class="live">
-      <div class="count" id="count">0</div>
-      <div>
-        <div class="cue" id="cue">전신이 보이게 서 주세요</div>
-        <div class="sub" id="live"></div>
+    <div class="hud-top">
+      <div class="hud-pill"><span class="live-dot"></span><span>33-JOINT LIVE</span></div>
+      <div class="hud-right">
+        <label class="hud-pill voice-toggle"><input id="voice" type="checkbox" checked><span>음성</span></label>
+        <div class="hud-pill" id="viewBadge" style="color:var(--ink-2);font-weight:600;">스쿼트</div>
+        <button class="hud-icon-btn" id="flip" type="button" title="카메라 전환" aria-label="카메라 전환">
+          <span class="ms" style="font-size:18px;">flip_camera_ios</span>
+        </button>
       </div>
     </div>
-    <div class="row" style="margin-top: 18px">
-      <button class="btn" id="camera" type="button">카메라로 시작</button>
-      <button class="btn quiet" id="stop" type="button">정지</button>
+
+    <div class="cue-wrap">
+      <div class="cue-pill">
+        <span class="ms fill" style="font-size:16px;color:var(--lime);">check_circle</span>
+        <span id="cue">전신이 보이게 서 주세요</span>
+      </div>
     </div>
-    <button class="btn quiet" id="flip" type="button" style="margin-top: 10px">후면 카메라로 바꾸기</button>
-    <p class="note" id="status">모델을 불러오는 중입니다</p>
+  </div>
+
+  <!-- Sleek Obsidian Telemetry Deck -->
+  <div class="deck">
+    <div class="metrics-row">
+      <div class="m-cell">
+        <span class="m-label">REPS</span>
+        <div class="m-val"><strong id="count">0</strong><span>회</span></div>
+      </div>
+      <div class="m-cell center">
+        <span class="m-label">앉은 깊이</span>
+        <div class="m-val lime" id="depthVal" style="font-size:23px;">0%</div>
+        <div class="depth-bar"><div class="depth-fill" id="depthFill" style="width:0%;"></div></div>
+      </div>
+      <div class="m-cell right">
+        <span class="m-label">상체 기울기</span>
+        <div class="m-val" id="leanVal" style="font-size:23px;">0°</div>
+      </div>
+    </div>
+
+    <div class="ctrl-row">
+      <button class="btn quiet" id="stop" type="button">
+        <span class="ms" style="font-size:18px;">stop_circle</span>
+        <span>정지</span>
+      </button>
+      <button class="btn" id="camera" type="button">
+        <span class="ms" style="font-size:19px;">videocam</span>
+        <span>카메라 시작</span>
+      </button>
+    </div>
+
+    <p class="note" id="live" style="margin-top:10px;"></p>
+    <p class="note" id="status" style="margin-top:4px;">모델을 불러오는 중입니다</p>
     <div id="liveChart"></div>
   </div>
 
   <div class="sheet" id="saveSheet" hidden>
     <h2 id="saveHeadline"></h2>
     <p class="sub" id="saveSub"></p>
-    <button class="btn" id="save" type="button">이 세트 저장하기</button>
-    <a class="btn" id="toResult" href="/#result" hidden>다음으로</a>
+    <button class="btn" id="save" type="button" style="margin-top:14px;">이 세트 저장하기</button>
+    <a class="btn" id="toResult" href="/#result" hidden style="margin-top:14px;">리포트 보기</a>
     <div class="msg" id="saveMsg"></div>
   </div>
 
   <div class="sheet">
-    <h2>찍는 방법</h2>
+    <h2>촬영 가이드</h2>
     <ul class="how">
       <li>휴대폰을 세워 두고 2~3m 떨어져 전신이 보이게 섭니다</li>
-      <li>옆에서 찍으면 앉는 깊이와 상체 기울기를, 정면에서 찍으면 무릎 간격을 봅니다</li>
-      <li>영상은 이 기기 안에서만 처리하고 서버로 보내지 않습니다</li>
+      <li>측면 촬영은 앉는 깊이와 상체 기울기, 정면 촬영은 무릎 간격을 측정합니다</li>
+      <li>영상은 브라우저 안에서만 처리하며 원본 영상은 서버로 전송하지 않습니다</li>
     </ul>
-    <label class="note" for="file">찍어 둔 영상으로 해 보기</label>
+    <label class="note" for="file" style="display:block;margin-top:12px;">저장된 영상으로 테스트하기</label>
     <input id="file" type="file" accept="video/*">
     <details>
-      <summary>회차별 수치 보기</summary>
+      <summary>회차별 상세 수치 보기</summary>
       <table>
-        <thead><tr><th>회</th><th>방향</th><th>앉은 깊이</th><th>시간</th><th>상체</th><th>무릎 간격</th><th>관찰</th></tr></thead>
+        <thead><tr><th>회</th><th>방향</th><th>깊이</th><th>시간</th><th>상체</th><th>무릎</th><th>관찰</th></tr></thead>
         <tbody id="reps"></tbody>
       </table>
     </details>
@@ -76,15 +109,15 @@
 </div>
 
 <nav class="tabs" aria-label="단계 이동"><div>
-  <a href="/#profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.3"/><path d="M5.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/></svg>인바디</a>
-  <a href="/#check"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2.5"/><path d="M9 5V3.5h6V5"/><path d="M9 11h6M9 15h4"/></svg>문진</a>
-  <a href="/#alert"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 15.5H3z"/><path d="M12 10v4.5M12 17.2v.1"/></svg>확인 영역</a>
-  <a href="/pose-test.html" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="12" height="10" rx="2.5"/><path d="M15 11l5-3v8l-5-3z"/></svg>카메라</a>
-  <a href="/#result"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M5 15l4-4 3 3 6-7"/></svg>결과</a>
+  <a href="/#profile"><span class="ms">monitor_weight</span><span>인바디</span></a>
+  <a href="/#check"><span class="ms">assignment</span><span>문진</span></a>
+  <a href="/#alert"><span class="ms">accessibility_new</span><span>확인 영역</span></a>
+  <a href="/pose-test.html" class="on"><span class="ms">videocam</span><span>카메라</span></a>
+  <a href="/#result"><span class="ms">analytics</span><span>리포트</span></a>
 </div></nav>
 
 <script>window.MM_API_BASE = 'https://hackathon-backend-production-967eabf5.up.railway.app';</script>
-<script src="/app.js?v=9"></script>
+<script src="/app.js?v=10"></script>
 <script type="module">
 import { PoseLandmarker, FilesetResolver, DrawingUtils }
   from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
@@ -92,28 +125,19 @@ import { PoseLandmarker, FilesetResolver, DrawingUtils }
 const WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm';
 const MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
 
-// ── 기준값. 전부 "엉덩이 높이 비율"(서 있을 때 1)과 화면상 각도로 정한다 ──────────────────
-// 횟수는 무릎 각도가 아니라 엉덩이 높이로 센다. 무릎 각도는 정면에서 찍으면 거의 변하지 않기 때문이다.
-const REP_START = 0.90;     // 엉덩이가 서 있을 때의 90% 아래로 내려오면 한 번이 시작
-const REP_END = 0.93;       // 93% 위로 돌아오면 한 번이 끝
-const REP_COUNTED = 0.80;   // 최저점이 80% 아래여야 횟수로 센다 (그 위는 "얕은 시도")
+const REP_START = 0.90;
+const REP_END = 0.93;
+const REP_COUNTED = 0.80;
 const MIN_VISIBILITY = 0.5;
-// 촬영 방향. 공개 데이터 20명에서 어깨 너비 / 몸통 길이는 정면 0.49~1.15, 측면 0.00~0.25였다.
-// 그 사이거나 어깨가 앞뒤로 틀어져 있으면 "비스듬"으로 보고 횟수만 세고 자세 관찰은 내지 않는다.
-// 비스듬한 영상에서 좌우 쏠림 오탐이 났기 때문이다.
 const FRONT_VIEW_RATIO = 0.45;
 const SIDE_VIEW_RATIO = 0.30;
-const FRONT_MAX_ROTATION = 1.0; // 양 어깨의 깊이 차 / 어깨 너비. 정면 데이터의 95%가 0.74 아래였다
-// 허리를 숙여 물건을 집는 동작은 엉덩이가 내려가도 스쿼트가 아니다. 측면에서는 상체가 크게 접히는지로 걸러낸다.
-// 공개 데이터 20명의 실제 스쿼트 100회에서 상체 기울기 최댓값은 50도였고, 숙이는 동작은 79~82도였다.
-// 정면에서는 걸러내지 않는다. 몸통이 짧아 보이는 정도로 구분하려 했더니 실제 스쿼트 80회 중 7회를 버렸다.
-const BEND_LEAN = 65;       // 측면: 상체가 65도 넘게 기울고
-const BEND_THIGH = 30;      //       허벅지는 수평보다 30도 넘게 서 있으면 숙이기
-// 관찰 기준
-const SHALLOW_THIGH = 15;   // 측면: 최저점에서 허벅지가 수평보다 15도 넘게 위면 "깊이 부족"
-const LEAN_LIMIT = 50;      // 측면: 상체가 수직에서 50도 넘게 기울면 "상체 숙임 큼"
-const KNEE_IN_RATIO = 0.80; // 정면: 최저점 무릎 간격이 발목 간격의 80% 미만이면 "무릎 안쪽 모임"
-const SHIFT_LIMIT = 0.25;   // 정면: 골반 중심이 발 중심에서 발 간격의 25% 넘게 벗어나면 "좌우 쏠림". 카메라가 비스듬하면 오탐이 난다
+const FRONT_MAX_ROTATION = 1.0;
+const BEND_LEAN = 65;
+const BEND_THIGH = 30;
+const SHALLOW_THIGH = 15;
+const LEAN_LIMIT = 50;
+const KNEE_IN_RATIO = 0.80;
+const SHIFT_LIMIT = 0.25;
 
 const $ = id => document.getElementById(id);
 const video = $('video');
@@ -125,11 +149,11 @@ let landmarker = null;
 let running = false;
 let onDone = null;
 let lastVideoTime = -1;
-let t = null;            // 추적 상태
+let t = null;
 const reps = [];
-const partials = [];     // 얕아서 세지 않은 시도
-const ignored = [];      // 스쿼트가 아니라고 보고 버린 동작 (허리 숙이기)
-const series = [];       // 검증용: [영상 시각, 엉덩이 높이 비율, 추론 ms]
+const partials = [];
+const ignored = [];
+const series = [];
 const times = [];
 window.poseTest = { reps, partials, ignored, series };
 
@@ -137,7 +161,6 @@ function newTracker() {
   return { standing: 0, standingTorso: 0, smooth: null, phase: 'up', min: 1, bottom: null, maxLean: 0, minTorso: 1, start: 0, views: [] };
 }
 
-// 화면 좌표(픽셀)로 바꾼 관절에서 한 프레임의 측정값을 만든다
 function measure(lm) {
   const w = video.videoWidth, h = video.videoHeight;
   const p = i => ({ x: lm[i].x * w, y: lm[i].y * h, v: lm[i].visibility });
@@ -155,15 +178,15 @@ function measure(lm) {
   const view = widthRatio > FRONT_VIEW_RATIO && rotation < FRONT_MAX_ROTATION ? 'front'
     : widthRatio < SIDE_VIEW_RATIO ? 'side' : 'diagonal';
   const front = view === 'front';
-  const near = vis(L) >= vis(R) ? L : R;   // 측면에서는 카메라 쪽 다리를 쓴다
+  const near = vis(L) >= vis(R) ? L : R;
 
   const deg = r => r * 180 / Math.PI;
   const out = {
     view,
-    legHeight: ankle.y - hip.y,                                   // 엉덩이가 발목보다 얼마나 위에 있나
+    legHeight: ankle.y - hip.y,
     torso,
     lean: deg(Math.atan2(Math.abs(shoulder.x - hip.x), Math.abs(hip.y - shoulder.y))),
-    thigh: deg(Math.atan2(near.knee.y - near.hip.y, Math.abs(near.knee.x - near.hip.x))), // 서면 90, 수평이면 0
+    thigh: deg(Math.atan2(near.knee.y - near.hip.y, Math.abs(near.knee.x - near.hip.x))),
     kneeRatio: null, shift: null,
   };
   const ankleGap = Math.abs(L.ankle.x - R.ankle.x);
@@ -193,8 +216,8 @@ const CUES = {
 };
 
 function say(text) {
-  // 횟수는 큰 숫자로 이미 보이므로 글자 안내에는 교정 문장만 남긴다. 음성은 횟수까지 읽는다
-  $('cue').textContent = /^\d+$/.test(text) ? '' : text.replace(/^\d+\.\s*/, '');
+  const display = /^\d+$/.test(text) ? '자세 안정 | 계속 이어가세요' : text.replace(/^\d+\.\s*/, '');
+  $('cue').textContent = display;
   if (!$('voice').checked || !('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
@@ -226,7 +249,6 @@ function addRep(rep) {
 }
 
 function update(m, now) {
-  // 서 있을 때의 엉덩이 높이를 기준으로 삼는다. 조금씩 낮춰 가며 최댓값을 따라가 카메라 거리 변화에 적응한다
   t.standing = Math.max(t.standing * 0.999, m.legHeight);
   t.standingTorso = Math.max(t.standingTorso * 0.999, m.torso);
   const torsoRatio = m.torso / t.standingTorso;
@@ -243,7 +265,6 @@ function update(m, now) {
   if (t.smooth > REP_END) {
     const count = v => t.views.filter(x => x === v).length;
     const view = count('front') * 2 > t.views.length ? 'front' : count('side') * 2 > t.views.length ? 'side' : 'diagonal';
-    const front = view === 'front';
     const rep = {
       view, depth: +t.min.toFixed(3), durationMs: Math.round(now - t.start),
       maxLean: +t.maxLean.toFixed(1), thighAngle: +t.bottom.thigh.toFixed(1),
@@ -280,16 +301,20 @@ function frame() {
       $('live').textContent = '사람을 찾지 못했습니다';
     } else {
       drawing.drawConnectors(lm, PoseLandmarker.POSE_CONNECTIONS, { color: '#FFFFFF', lineWidth: 3 });
-      drawing.drawLandmarks(lm, { color: '#C6FF3A', radius: 3 });
+      drawing.drawLandmarks(lm, { color: '#C6FF00', radius: 3 });
       const m = measure(lm);
       if (!m) {
         $('live').textContent = '다리가 가려졌습니다. 전신이 보이게 해 주세요';
       } else {
-        // 영상 파일은 영상 시각을, 카메라는 실제 시각을 쓴다. 빨리 감기로 시험해도 반복 시간이 맞게 나온다
         ratio = update(m, video.srcObject ? now : video.currentTime * 1000);
+        const depthPct = Math.max(0, Math.min(100, MM.sat(ratio)));
+        const leanDeg = Math.round(m.lean);
         const avg = times.reduce((s, v) => s + v, 0) / times.length;
-        $('live').textContent = VIEW_NAMES[m.view] + ' 촬영, 지금 앉은 깊이 ' + Math.max(0, MM.sat(ratio)) + '%';
-        $('live').title = '프레임당 ' + avg.toFixed(1) + 'ms';
+        $('viewBadge').textContent = '스쿼트 ' + VIEW_NAMES[m.view];
+        $('depthVal').textContent = depthPct + '%';
+        $('depthFill').style.width = depthPct + '%';
+        $('leanVal').textContent = leanDeg + '°';
+        $('live').textContent = VIEW_NAMES[m.view] + ' 촬영 | 추론 ' + avg.toFixed(1) + 'ms';
       }
     }
     series.push([+video.currentTime.toFixed(2), ratio == null ? null : +ratio.toFixed(3), +took.toFixed(1)]);
@@ -302,8 +327,17 @@ function reset() {
   t = newTracker();
   reps.length = 0; partials.length = 0; ignored.length = 0; series.length = 0; times.length = 0; lastVideoTime = -1;
   diagonalHintGiven = false;
-  $('count').textContent = '0'; $('reps').replaceChildren(); $('cue').textContent = '전신이 보이게 서 주세요';
-  $('liveChart').replaceChildren(); $('saveSheet').hidden = true; $('toResult').hidden = true; $('save').hidden = false; $('saveMsg').textContent = '';
+  $('count').textContent = '0';
+  $('depthVal').textContent = '0%';
+  $('depthFill').style.width = '0%';
+  $('leanVal').textContent = '0°';
+  $('reps').replaceChildren();
+  $('cue').textContent = '전신이 보이게 서 주세요';
+  $('liveChart').replaceChildren();
+  $('saveSheet').hidden = true;
+  $('toResult').hidden = true;
+  $('save').hidden = false;
+  $('saveMsg').textContent = '';
 }
 
 async function start(setSource) {
@@ -314,7 +348,7 @@ async function start(setSource) {
     await setSource();
     await video.play();
     running = true;
-    $('status').textContent = '추적하고 있습니다';
+    $('status').textContent = '33관절 실시간 추적 중';
     requestAnimationFrame(frame);
   } catch (e) {
     $('status').textContent = '시작하지 못했습니다. ' + e.message;
@@ -329,7 +363,7 @@ function stop(message) {
   if (message && reps.length) {
     $('saveSheet').hidden = false;
     $('saveHeadline').textContent = reps.length + '회를 측정했습니다';
-    $('saveSub').textContent = '저장하면 몇 회째부터 달라졌는지 계산해 드립니다.';
+    $('saveSub').textContent = '저장하면 반복별 깊이와 속도 변화를 분석해 드려요.';
   }
   if (onDone && message) {
     const done = onDone; onDone = null;
@@ -339,7 +373,6 @@ function stop(message) {
   }
 }
 
-// 검증용: 영상 주소 하나를 끝까지 돌리고 결과를 돌려준다. rate로 빨리 감을 수 있다
 window.poseTest.run = (url, rate = 1) => new Promise(resolve => {
   onDone = resolve;
   start(async () => {
@@ -351,10 +384,9 @@ window.poseTest.run = (url, rate = 1) => new Promise(resolve => {
   });
 });
 
-// 전면 카메라는 화면을 보면서 혼자 찍을 때, 후면 카메라는 다른 사람이 찍어 줄 때 쓴다
 let facing = 'user';
-try { if (localStorage.getItem('mmFacing') === 'environment') facing = 'environment'; } catch (e) { /* 기본값 사용 */ }
-function labelFlip() { $('flip').textContent = facing === 'user' ? '후면 카메라로 바꾸기' : '전면 카메라로 바꾸기'; }
+try { if (localStorage.getItem('mmFacing') === 'environment') facing = 'environment'; } catch (e) {}
+function labelFlip() { $('flip').title = facing === 'user' ? '후면 카메라로 바꾸기' : '전면 카메라로 바꾸기'; }
 labelFlip();
 
 async function openCamera() {
@@ -362,20 +394,20 @@ async function openCamera() {
   video.playbackRate = 1;
   video.srcObject = await navigator.mediaDevices.getUserMedia(
     { video: { facingMode: { ideal: facing }, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
-  $('stage').classList.toggle('mirror', facing === 'user');   // 전면은 거울처럼 좌우를 뒤집어 보여 준다. 측정값은 그대로다
+  $('stage').classList.toggle('mirror', facing === 'user');
 }
 
 $('camera').addEventListener('click', () => start(openCamera));
 $('flip').addEventListener('click', async () => {
   facing = facing === 'user' ? 'environment' : 'user';
-  try { localStorage.setItem('mmFacing', facing); } catch (e) { /* 이번에만 적용 */ }
+  try { localStorage.setItem('mmFacing', facing); } catch (e) {}
   labelFlip();
-  if (!video.srcObject) return;   // 아직 카메라를 켜지 않았으면 다음에 켤 때 적용된다
+  if (!video.srcObject) return;
   video.srcObject.getTracks().forEach(tr => tr.stop());
   try {
     await openCamera();
     await video.play();
-    t = newTracker();             // 화면 구도가 달라지므로 서 있는 높이 기준을 새로 잡는다. 센 횟수는 유지한다
+    t = newTracker();
   } catch (e) {
     $('status').textContent = '카메라를 바꾸지 못했습니다. ' + e.message;
   }
@@ -386,8 +418,6 @@ $('file').addEventListener('change', e => {
 });
 $('stop').addEventListener('click', () => { video.pause(); stop('정지했습니다'); });
 
-// ── 세트 저장 ───────────────────────────────────────────────────────────────────────
-// 센서가 없어 근전도는 시뮬레이션한다. 깊이 앉을수록, 뒤로 갈수록 값이 커지게 만든 가짜 값이고 실제 근육 상태와 무관하다
 function simulateEmg(list) {
   const channel = (name, side, gain) => ({ name, side,
     rmsPerRep: list.map((r, i) => +(gain * (1.1 - r.depth) * (1 + 0.02 * i)).toFixed(3)) });
@@ -405,12 +435,12 @@ $('save').addEventListener('click', async () => {
     const st = saved.stats;
     $('liveChart').replaceChildren(MM.repChart(saved.reps, st.fadeFromRep));
     $('saveHeadline').textContent = '측정 결과';
-    $('saveSub').textContent = '설명을 만들고 있습니다. 15초쯤 걸립니다.';
+    $('saveSub').textContent = 'AI 코칭 피드백을 생성하고 있습니다.';
     $('save').hidden = true;
     window.poseTest.saved = saved;
     const explained = await MM.api('POST', '/api/sets/' + saved.id + '/feedback');
     window.poseTest.saved = explained;
-    const known = MM.cachedOverview();   // 결과 화면이 서버를 기다리지 않고 바로 뜨도록 받아 둔 내용에 끼워 넣는다
+    const known = MM.cachedOverview();
     if (known) { known.sets = [explained, ...known.sets.filter(x => x.id !== explained.id)]; MM.keepOverview(known); }
     $('saveSub').textContent = explained.feedback.summary;
     $('toResult').hidden = false;
@@ -430,15 +460,14 @@ try {
     runningMode: 'VIDEO',
     numPoses: 1,
   });
-  // 첫 추론은 셰이더 준비 때문에 1초쯤 걸린다. 빈 화면으로 미리 돌려 두어 운동 시작 순간에 끊기지 않게 한다
   const warm = document.createElement('canvas');
   warm.width = 256; warm.height = 256;
   warm.getContext('2d').fillRect(0, 0, 256, 256);
   for (let i = 0; i < 3; i++) landmarker.detectForVideo(warm, performance.now());
-  $('status').textContent = '준비됐습니다';
+  $('status').textContent = '준비 완료 | 카메라 시작을 눌러 주세요';
   window.poseTest.ready = true;
 } catch (e) {
-  $('status').textContent = '추적 모델을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로 고쳐 주세요.';
+  $('status').textContent = '추적 모델을 불러오지 못했습니다. 연결을 확인하고 새로 고쳐 주세요.';
 }
 </script>
 </body>
